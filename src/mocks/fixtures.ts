@@ -2,7 +2,6 @@ export const matchesFixture = {
   matches: [
     {
       id: "2395002",
-      title: "FURIA vs Falcons - IEM Cologne Major 2026",
       matchUrl: "https://www.hltv.org/matches/2395002/furia-vs-falcons-iem-cologne-major-2026",
       eventName: "IEM Cologne Major 2026",
       teams: [

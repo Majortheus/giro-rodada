@@ -3,8 +3,8 @@ import { Icon } from "@iconify/react";
 import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import io from "socket.io-client";
-import type { MatchLog } from "@/@types/live-data/log";
-import type { Scoreboard } from "@/@types/live-data/scoreboard";
+import type { MatchLog } from "@/@types/counter-strike/live-data/log";
+import type { Scoreboard } from "@/@types/counter-strike/live-data/scoreboard";
 
 type LiveDataContextType = {
   scoreboard: Scoreboard | undefined;

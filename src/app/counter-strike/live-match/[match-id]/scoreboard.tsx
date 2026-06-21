@@ -1,4 +1,5 @@
 "use client";
+
 import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -64,8 +65,6 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
     }
   }, [scoreboard, bombPlantedTimer]);
 
-  // console.log({ scoreboard, matchLog });
-
   if (isLoading) {
     return <div>Loading...</div>;
   }
@@ -73,7 +72,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-8 pt-10 relative">
       <div className="flex gap-4 w-full absolute left-0 top-[55px]">
-        <Link href={`/`} className="flex flex-row gap-2 items-center text-2xl p-2 pr-6 rounded-lg hover:bg-zinc-800 transition">
+        <Link href="/counter-strike" className="flex flex-row gap-2 items-center text-2xl p-2 pr-6 rounded-lg hover:bg-zinc-800 transition">
           <Icon icon="material-symbols:chevron-left-rounded" width={40} height={40} />
           Voltar
         </Link>
@@ -284,7 +283,6 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                 <td className="py-1 text-md uppercase text-blue-400 w-20">
                   <div className="flex gap-2 items-center">
                     {player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}
-                    {/* <div className="text-[8px]">{player.primaryWeapon}</div> */}
                   </div>
                 </td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.score}</td>
@@ -323,7 +321,6 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                 <td className="py-1 text-md uppercase text-orange-400 w-20">
                   <div className="flex gap-2 items-center">
                     {player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}
-                    {/* <div className="text-[8px]">{player.primaryWeapon}</div> */}
                   </div>
                 </td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.score}</td>
