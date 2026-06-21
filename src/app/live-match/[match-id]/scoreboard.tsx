@@ -18,7 +18,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
   const [isLoading, setIsLoading] = useState(scoreboard === undefined);
 
   const virtualDom = htmlParser(matcheHtml);
-  const maps = Array.from(virtualDom.querySelectorAll("div.mapholder"));
+  const maps = Array.from(virtualDom?.querySelectorAll("div.mapholder") ?? []);
 
   useEffect(() => {
     setIsLoading(scoreboard === undefined);

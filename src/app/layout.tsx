@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import { MswProvider } from "@/components/msw-provider";
 import { IconifyProvider } from "@/libs/iconify";
 
 const inter = Inter({
@@ -24,20 +25,22 @@ export default function RootLayout({
       <body className={`${inter.variable} bg-zinc-900 text-zinc-100 font-sans antialiased`}>
         <div className="max-w-7xl min-h-screen gap-4 p-4 mx-auto flex flex-col justify-between">
           <IconifyProvider>
-            <Toaster position="top-right" reverseOrder={false} toastOptions={{ duration: 4000 }} />
-            {children}
+            <MswProvider>
+              <Toaster position="top-right" reverseOrder={false} toastOptions={{ duration: 4000 }} />
+              {children}
+              <footer className="text-center text-xs text-zinc-400 flex flex-col gap-2 py-6 pb-2">
+                <a href="https://github.com/majortheus/giro-rodada" target="_blank" rel="noreferrer">
+                  Made with ❤️ by Matheus Limão
+                </a>
+                <div className="flex flex-col gap-1">
+                  <a href="https://hltv.org" target="_blank" rel="noreferrer">
+                    All the data is from HLTV
+                  </a>
+                  <span className="text-[10px]">* This project is not affiliated with HLTV or any of its partners.</span>
+                </div>
+              </footer>
+            </MswProvider>
           </IconifyProvider>
-          <footer className="text-center text-xs text-zinc-400 flex flex-col gap-2 py-6 pb-2">
-            <a href="https://github.com/majortheus/giro-rodada" target="_blank" rel="noreferrer">
-              Made with ❤️ by Matheus Limão
-            </a>
-            <div className="flex flex-col gap-1">
-              <a href="https://hltv.org" target="_blank" rel="noreferrer">
-                All the data is from HLTV
-              </a>
-              <span className="text-[10px]">* This project is not affiliated with HLTV or any of its partners.</span>
-            </div>
-          </footer>
         </div>
       </body>
     </html>

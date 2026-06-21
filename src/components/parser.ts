@@ -1,6 +1,11 @@
 "use client";
+
 export const htmlParser = (html: string) => {
-  const virtualDom = new DOMParser().parseFromString(html, "text/html");
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const virtualDom = new window.DOMParser().parseFromString(html, "text/html");
 
   return virtualDom;
 };

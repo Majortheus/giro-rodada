@@ -1,57 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { htmlParser } from "@/components/parser";
+import { useEffect, useState } from "react";
 
-type ListMatchesProps = {
-  matchesHtml: string;
+type MatchItem = {
+  id: string;
+  title: string;
+  matchUrl: string;
+  eventName: string;
+  teams: Array<{
+    name: string;
+    logo: string;
+  }>;
 };
 
-export function ListMatches({ matchesHtml }: ListMatchesProps) {
-  const virtualDom = htmlParser(matchesHtml);
-  const matches = Array.from(virtualDom.querySelectorAll("div.live-match-container"));
+type MatchesResponse = {
+  matches: MatchItem[];
+};
 
-  return (
-    <div className="flex flex-col items-center justify-center gap-10">
-      <h1 className="text-3xl">Partidas Ao vivo </h1>
-      {matches.map((match) => {
-        const matchId = match.getAttribute("data-match-id");
-        const teams = Array.from(match.querySelectorAll("a.match-teams > div.match-team"));
-        const matchEvent = match.querySelector("div.match-event");
-        const matchEventName = matchEvent?.querySelector("div.text-ellipsis")?.textContent;
+export function ListMatches() {
+  const [matches, setMatches] = useState<MatchItem[]>([]);
 
-        return (
-          <Link
-            key={matchId}
-            className="flex flex-col gap-6 w-full bg-zinc-800 py-6 rounded-lg hover:bg-zinc-700"
-            href="/live-match/[matchId]"
-            as={`/live-match/${matchId}`}
-          >
-            <div className="flex flex-col gap-2 w-full text-xs uppercase items-center justify-center text-zinc-400">{matchEventName}</div>
-            <div className="flex gap-10 w-full">
-              {teams.map((team, index) => {
-                const teamName = team.querySelector("div.match-teamname")?.textContent;
-                const teamLogoSrc = (team.querySelector("img.match-team-logo") as HTMLImageElement | null)?.src;
-                const teamLogoNightSrc = (team.querySelector("img.match-team-logo.night-only") as HTMLImageElement | null)?.src;
-                return (
-                  <div key={teamName} className={`flex gap-2 w-full text-2xl uppercase ${index === 0 ? "flex-row-reverse" : "flex-row"}`}>
-                    <img
-                      src={
-                        teamLogoNightSrc
-                          ? teamLogoNightSrc.replace("http://localhost:3000", "https://hltv.org")
-                          : teamLogoSrc?.replace("http://localhost:3000", "https://hltv.org")
-                      }
-                      alt={teamName}
-                      className="max-w-10"
-                    />
-                    {teamName}
-                  </div>
-                );
-              })}
-            </div>
-          </Link>
-        );
-      })}
-    </div>
-  );
+  useEffect(() => {
+    let active = true;
+
+    fetch("https://www.hltv.org/matches")
+      .then((response) => response.json() as Promise<MatchesResponse>)
+      .then((data) => {
+        if (active) {
+          setMatches(data.matches);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setMatches([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return matches.map((match) => (
+    <Link key={match.id} className="flex flex-col gap-6 w-full bg-zinc-800 py-6 rounded-lg hover:bg-zinc-700" href={`/live-match/${match.id}`}>
+      <div className="flex flex-col gap-2 w-full text-xs uppercase items-center justify-center text-zinc-400">{match.eventName}</div>
+      <div className="flex gap-10 w-full">
+        {match.teams.map((team, index) => (
+          <div key={team.name} className={`flex gap-2 w-full text-2xl uppercase ${index === 0 ? "flex-row-reverse" : "flex-row"}`}>
+            <img src={team.logo} alt={team.name} className="max-w-10 w-10 h-10" />
+            {team.name}
+          </div>
+        ))}
+      </div>
+      <div className="text-center text-sm text-zinc-400">{match.title}</div>
+    </Link>
+  ));
 }
