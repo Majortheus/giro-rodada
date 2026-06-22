@@ -5,17 +5,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { htmlParser } from "@/components/parser";
 import { useLiveData } from "@/hook/live-data-context";
+import { useTimers } from "./timer";
 
 type ScoreboardProps = {
   matcheHtml: string;
 };
 
 export function Scoreboard({ matcheHtml }: ScoreboardProps) {
-  const { scoreboard, matchLog } = useLiveData();
+  const { scoreboard } = useLiveData();
+  const [freezeTimer, roundTimer, bombPlantedTimer] = useTimers(scoreboard);
 
-  const [roundTimer, setRoundTimer] = useState(0);
-  const [bombPlantedTimer, setBombPlantedTimer] = useState(0);
-  const [currentRound, setCurrentRound] = useState(scoreboard?.currentRound);
   const [isLoading, setIsLoading] = useState(scoreboard === undefined);
 
   const virtualDom = htmlParser(matcheHtml);
@@ -24,46 +23,6 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
   useEffect(() => {
     setIsLoading(scoreboard === undefined);
   }, [scoreboard]);
-
-  useEffect(() => {
-    if (scoreboard?.currentRound !== currentRound) {
-      setRoundTimer(115);
-      setBombPlantedTimer(0);
-      setCurrentRound(scoreboard?.currentRound);
-    }
-  }, [scoreboard, currentRound]);
-
-  useEffect(() => {
-    if (scoreboard?.live && !scoreboard?.frozen && roundTimer > 0) {
-      const interval = setInterval(() => {
-        setRoundTimer((prevTimer) => (prevTimer > 0 ? prevTimer - 1 : prevTimer));
-      }, 1000);
-
-      return () => {
-        clearInterval(interval);
-      };
-    }
-  }, [scoreboard, roundTimer]);
-
-  useEffect(() => {
-    if (scoreboard?.bombPlanted && bombPlantedTimer === 0) {
-      setBombPlantedTimer(40);
-    } else if (!scoreboard?.bombPlanted) {
-      setBombPlantedTimer(0);
-    }
-  }, [scoreboard, bombPlantedTimer]);
-
-  useEffect(() => {
-    if (scoreboard?.live && !scoreboard?.frozen && bombPlantedTimer > 0) {
-      const interval = setInterval(() => {
-        setBombPlantedTimer((prevTimer) => (prevTimer > 0 ? prevTimer - 1 : prevTimer));
-      }, 1000);
-
-      return () => {
-        clearInterval(interval);
-      };
-    }
-  }, [scoreboard, bombPlantedTimer]);
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -78,7 +37,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
         </Link>
       </div>
       <div className="flex flex-row gap-4 ">
-        {maps.map((map, index) => {
+        {maps.map((map) => {
           const mapName = map.querySelector("div.mapname")?.textContent ?? "";
           const active = scoreboard?.mapName.replace("de_", "").toLocaleLowerCase() === mapName.toLocaleLowerCase();
 
@@ -101,18 +60,13 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
           const rightTeamRealtimeScore = scoreboard?.ctTeamName === rightTeamName ? scoreboard?.ctTeamScore : scoreboard?.tTeamScore;
 
           return (
-            <div
-              key={mapName}
-              className={`flex flex-col gap-0.5 items-center bg-zinc-800 py-2 px-4 rounded-lg ${active ? "opacity-100 border border-zinc-500" : "opacity-70"}`}
-            >
+            <div key={mapName} className={`flex flex-col gap-0.5 items-center bg-zinc-800 py-2 px-4 rounded-lg ${active ? "opacity-100 border border-zinc-500" : "opacity-70"}`}>
               <div className={`flex gap-0.5 uppercase items-center text-xl font-semibold`}>
                 {mapName}
                 {active && scoreboard?.live && <Icon icon="fluent:live-24-filled" className="text-red-400 animate-pulse" width={24} height={24} />}
               </div>
               <div className={`flex flex-col gap-0`}>
-                <div
-                  className={`px-4 text-[8px] h-2.5 bg-zinc-600 py-0.5 flex items-center justify-center rounded ${leftTeamPick ? "self-start" : rightTeamPick ? "self-end" : "opacity-0"}`}
-                >
+                <div className={`px-4 text-[8px] h-2.5 bg-zinc-600 py-0.5 flex items-center justify-center rounded ${leftTeamPick ? "self-start" : rightTeamPick ? "self-end" : "opacity-0"}`}>
                   PICK
                 </div>
                 <div className="flex flex-row gap-3 font-bold text-lg">
@@ -156,21 +110,27 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
           <div className="text-xs">
             <div className="flex gap-2 items-center">
               <div>Round {scoreboard?.currentRound}</div>
-              <div>-</div>
-              <div className={`flex flex-row gap-0.5 justify-center items-center h-4 ${scoreboard?.bombPlanted ? "text-red-400 animate-pulse" : ""}`}>
-                {scoreboard?.bombPlanted ? (
-                  <>00:{(bombPlantedTimer % 60).toFixed(0).padStart(2, "0")}</>
-                ) : (
-                  <>
-                    {Math.floor(roundTimer / 60)
-                      .toFixed(0)
-                      .padStart(2, "0")}
-                    :{(roundTimer % 60).toFixed(0).padStart(2, "0")}
-                    {scoreboard?.frozen && <Icon icon="material-symbols:pause-rounded" className="text-zinc-400 animate-pulse" width={12} height={12} />}
-                  </>
-                )}
-                {scoreboard?.bombPlanted && <Icon icon="cs:c4" width={12} height={12} className="-mt-0.5" />}
-              </div>
+              {scoreboard?.live && (
+                <>
+                  <div>-</div>
+                  <div className={`flex flex-row gap-0.5 justify-center items-center h-4 ${scoreboard?.bombPlanted ? "text-red-400 animate-pulse" : ""}`}>
+                    {scoreboard?.frozen ? (
+                      <>00:{(freezeTimer % 60).toFixed(0).padStart(2, "0")}</>
+                    ) : scoreboard?.bombPlanted ? (
+                      <>00:{(bombPlantedTimer % 60).toFixed(0).padStart(2, "0")}</>
+                    ) : (
+                      <>
+                        {Math.floor(roundTimer / 60)
+                          .toFixed(0)
+                          .padStart(2, "0")}
+                        :{(roundTimer % 60).toFixed(0).padStart(2, "0")}
+                      </>
+                    )}
+                    {scoreboard?.frozen && scoreboard?.frozen && <Icon icon="material-symbols:pause-rounded" className="text-zinc-400 animate-pulse" width={12} height={12} />}
+                    {scoreboard?.bombPlanted && <Icon icon="cs:c4" width={12} height={12} className="-mt-0.5" />}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -270,9 +230,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                     <div>{player.name}</div>
                   </div>
                 </td>
-                <td className={`py-1 text-md uppercase ${player.hp > 59 ? "text-green-400" : player.hp > 29 ? "text-yellow-400" : "text-red-400"}`}>
-                  {player.hp}
-                </td>
+                <td className={`py-1 text-md uppercase ${player.hp > 59 ? "text-green-400" : player.hp > 29 ? "text-yellow-400" : "text-red-400"}`}>{player.hp}</td>
                 <td className="py-1 text-md uppercase text-blue-400 w-20">$ {player.money}</td>
                 <td className="py-1 text-md uppercase text-blue-400 w-14">
                   <div className="flex gap-2 items-center">
@@ -281,9 +239,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                   </div>
                 </td>
                 <td className="py-1 text-md uppercase text-blue-400 w-20">
-                  <div className="flex gap-2 items-center">
-                    {player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}
-                  </div>
+                  <div className="flex gap-2 items-center">{player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}</div>
                 </td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.score}</td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.deaths}</td>
@@ -308,9 +264,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                     <div>{player.name}</div>
                   </div>
                 </td>
-                <td className={`py-1 text-md uppercase ${player.hp > 59 ? "text-green-400" : player.hp > 29 ? "text-yellow-400" : "text-red-400"}`}>
-                  {player.hp}
-                </td>
+                <td className={`py-1 text-md uppercase ${player.hp > 59 ? "text-green-400" : player.hp > 29 ? "text-yellow-400" : "text-red-400"}`}>{player.hp}</td>
                 <td className="py-1 text-md uppercase text-orange-400 w-20">$ {player.money}</td>
                 <td className="py-1 text-md uppercase text-orange-400 w-14">
                   <div className="flex gap-2 items-center">
@@ -319,9 +273,7 @@ export function Scoreboard({ matcheHtml }: ScoreboardProps) {
                   </div>
                 </td>
                 <td className="py-1 text-md uppercase text-orange-400 w-20">
-                  <div className="flex gap-2 items-center">
-                    {player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}
-                  </div>
+                  <div className="flex gap-2 items-center">{player.primaryWeapon && <Icon icon={`cs:${player.primaryWeapon}`} />}</div>
                 </td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.score}</td>
                 <td className="py-1 text-md uppercase text-zinc-400 text-center">{player.deaths}</td>

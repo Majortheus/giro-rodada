@@ -20,6 +20,7 @@ const LiveDataProvider = ({ children, matchId }: { children: React.ReactNode; ma
   useEffect(() => {
     const socket = io("https://scorebot-lb.hltv.org", {
       transports: ["websocket", "polling"],
+      pingTimeout: 1000 * 60, // 1 minute
     });
 
     socket.on("connect", () => {
@@ -31,21 +32,21 @@ const LiveDataProvider = ({ children, matchId }: { children: React.ReactNode; ma
     });
 
     socket.on("log", (data: string) => {
-      const log: MatchLog = JSON.parse(data);
-      setMatchLog(log);
+      const matchLog: MatchLog = JSON.parse(data);
+      setMatchLog(matchLog);
 
-      const firstItem = log.log.at(0);
-      console.log({ log, firstItem });
+      const firstItem = matchLog.log.at(0);
+
       if (firstItem?.Kill) {
         toast.custom((t) => (
           <div
-            className="flex flex-row gap-4 font-bold uppercase bg-zinc-800 px-6 rounded-lg items-center justify-center"
+            className={`${t.visible ? "opacity-100" : "opacity-0"} transition-opacity duration-300 flex flex-row gap-4 h-9 font-bold uppercase bg-zinc-800 border border-zinc-900 px-6 rounded-lg items-center justify-center`}
             style={{ maxWidth: "300px" }}
             key={t.id}
           >
-            <div className={`${firstItem.Kill?.victimSide === "TERRORIST" ? "text-blue-400" : "text-orange-400"}`}>{firstItem.Kill?.killerName}</div>
+            <div className={`${firstItem.Kill?.victimSide === "TERRORIST" ? "text-blue-400" : "text-orange-400"} text-sm`}>{firstItem.Kill?.killerName}</div>
             <Icon icon={`cs:${firstItem.Kill?.weapon}`} width={42} height={42} />
-            <div className={`${firstItem.Kill?.victimSide === "TERRORIST" ? "text-orange-400" : "text-blue-400"}`}>{firstItem.Kill?.victimName}</div>
+            <div className={`${firstItem.Kill?.victimSide === "TERRORIST" ? "text-orange-400" : "text-blue-400"} text-sm`}>{firstItem.Kill?.victimName}</div>
           </div>
         ));
       }

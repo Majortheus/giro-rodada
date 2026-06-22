@@ -1,4 +1,4 @@
 import { setupWorker } from "msw/browser";
-import { handlers } from "./handlers";
+import { counterStrikeHandlers } from "./counter-strike";
 
-export const worker = setupWorker(...handlers);
+export const worker = setupWorker(...counterStrikeHandlers);

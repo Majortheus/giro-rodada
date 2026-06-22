@@ -26,7 +26,6 @@ export default function RootLayout({
         <div className="max-w-7xl min-h-screen gap-4 p-4 mx-auto flex flex-col justify-between">
           <IconifyProvider>
             <MswProvider>
-              <Toaster position="top-right" reverseOrder={false} toastOptions={{ duration: 4000 }} />
               {children}
               <footer className="text-center text-xs text-zinc-400 flex flex-col gap-2 py-6 pb-2">
                 <a href="https://github.com/majortheus/giro-rodada" target="_blank" rel="noreferrer">
@@ -42,6 +41,7 @@ export default function RootLayout({
             </MswProvider>
           </IconifyProvider>
         </div>
+        <Toaster position="top-right" reverseOrder={false} toastOptions={{ duration: 4000, removeDelay: 1000 }} />
       </body>
     </html>
   );
